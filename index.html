@@ -12,7 +12,7 @@
 <script src="js/nav.js"></script>
 
   <!-- COVER PAGE -->
-  <div id="coverPage" onclick="openCookbook()" style="position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1a1208;cursor:pointer;">
+  <div id="coverPage" role="button" tabindex="0" aria-label="Open the Burroughs Family Cookbook" onclick="openCookbook()" style="position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1a1208;cursor:pointer;">
     <style>
       @keyframes coverReveal {from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
       @keyframes pulse {0%,100%{opacity:0.5}50%{opacity:1}}
@@ -20,7 +20,7 @@
       #coverPage{transition:opacity 0.85s ease,transform 0.85s ease;}
     </style>
     <div style="position:relative;width:min(400px,88vw,56vh);box-shadow:0 20px 80px rgba(0,0,0,0.85),0 0 0 3px #6b4c2a,0 0 0 7px #3b2a1a;border-radius:2px;overflow:hidden;animation:coverReveal 1.2s ease both;">
-      <img src="web-images/CoverPage.png" alt="Burroughs Family Cookbook" style="width:100%;display:block;filter:sepia(10%) contrast(1.04);" />
+      <img src="web-images/CoverPage.jpg" alt="Burroughs Family Cookbook" style="width:100%;display:block;filter:sepia(10%) contrast(1.04);" />
       <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,0.4) 100%);pointer-events:none;"></div>
     </div>
     <div style="margin-top:2rem;text-align:center;animation:coverReveal 1.2s 0.25s ease both;">
@@ -37,14 +37,18 @@
       const c = document.getElementById('coverPage');
       try { sessionStorage.setItem('coverSeen', '1'); } catch (e) {}
       c.classList.add('closing');
+      keepFocusIn(null);
       setTimeout(() => c.style.display = 'none', 880);
     }
+    document.getElementById('coverPage').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCookbook(); }
+    });
   </script>
 
 
 <header class="site-header home-header">
   <div class="header-inner">
-    <div class="site-title">Burroughs<br>Family Cookbook</div>
+    <h1 class="site-title">Burroughs<br>Family Cookbook</h1>
     <div class="divider">✦ &nbsp; ✦ &nbsp; ✦</div>
     <div class="site-subtitle">Treasured recipes, passed through generations</div>
 
@@ -76,9 +80,10 @@
 
 	  <a href="flipbook-view.html" class="flipbook-link">Open the Book</a>	
 
+<main>
 <div class="toolbar">
   <div class="search-wrap">
-    <input type="text" id="searchInput" placeholder="Search recipes or contributors…" oninput="filterRecipes()">
+    <input type="text" id="searchInput" aria-label="Search recipes or contributors" placeholder="Search recipes or contributors…" oninput="filterRecipes()">
   </div>
   <div class="filter-btns" id="filterBtns">
   
@@ -104,29 +109,30 @@
 <div class="recipe-count" id="recipeCount"></div>
 
 <div class="recipe-grid" id="recipeGrid"></div>
+</main>
 
 <!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
-  <div class="modal" id="modal">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <button class="modal-close" aria-label="Close recipe" onclick="closeModal()">✕</button>
     <div class="modal-head">
       <div class="modal-category" id="mCategory"></div>
-      <div class="modal-title" id="mTitle"></div>
+      <h2 class="modal-title" id="mTitle"></h2>
       <div class="modal-contributor" id="mContributor"></div>
       <div class="modal-meta" id="mMeta"></div>
     </div>
     <div class="modal-body">
       <div class="serving-row">
-        <div class="serving-label">Adjust servings:</div>
+        <div class="serving-label" id="servingLabel">Adjust servings:</div>
         <div class="serving-controls">
           <button class="serving-btn" aria-label="Fewer servings" onclick="changeServings(-1)">−</button>
           <div class="serving-count" id="servingCount">4</div>
           <button class="serving-btn" aria-label="More servings" onclick="changeServings(1)">+</button>
         </div>
       </div>
-      <div class="section-title">Ingredients</div>
+      <h3 class="section-title">Ingredients</h3>
       <ul class="ingredients-list" id="mIngredients"></ul>
-      <div class="section-title">Instructions</div>
+      <h3 class="section-title">Instructions</h3>
       <ol class="steps-list" id="mSteps"></ol>
       <div id="mNotes"></div>
     </div>
@@ -155,16 +161,11 @@ function renderCards(list) {
   document.getElementById('recipeCount').textContent =
     list.length === RECIPES.length ? `${list.length} recipes` : `${list.length} of ${RECIPES.length} recipes`;
   if (list.length === 0) {
-    if (currentVersion === 'Volume 2') {
-      grid.innerHTML = '<div class="empty-state">Volume 2 is coming soon! ' +
-        '<a href="volume-2-submit-recipe.html" class="image-modal-link">Learn more</a></div>';
-    } else {
-      grid.innerHTML = '<div class="empty-state">No recipes found. Try a different search.</div>';
-    }
+    grid.innerHTML = '<div class="empty-state">No recipes found. Try a different search or category.</div>';
     return;
   }
   grid.innerHTML = list.map((r, i) => `
-    <div class="recipe-card" style="animation-delay:${Math.min(i, 8) * 0.06}s" onclick="openModal(${r.id})">
+    <div class="recipe-card" role="button" tabindex="0" style="animation-delay:${Math.min(i, 8) * 0.06}s" onclick="openModal(${r.id})">
       <div class="card-header">
         <div class="card-category">${r.category}</div>
         <div class="card-title">${r.title}</div>
@@ -182,7 +183,7 @@ function renderCards(list) {
 }
 
 function filterRecipes() {
-  const q = document.getElementById('searchInput').value.toLowerCase();
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
   let list = RECIPES.filter(r => {
     const matchCat = currentCategory === 'All' || r.category === currentCategory;
     const matchVersion = currentVersion === 'All' || r.version === currentVersion;
@@ -293,11 +294,8 @@ function renderIngredients() {
 }
 
 function getServings(currentRecipe) {
-  // If servings is missing, 0, or not a number, return 1
-  if (!currentRecipe.servings || isNaN(currentRecipe.servings)) {
-    currentRecipe.servings = 1;
-  }
-  return currentRecipe.servings;
+  // If servings is missing, 0, or not a number, count one batch
+  return Number(currentRecipe.servings) || 1;
 }
 
 // Opening a recipe adds a history entry, so the phone's Back button
@@ -306,6 +304,8 @@ function openModal(id) {
   history.pushState({ recipe: id }, '');
   showRecipe(id);
 }
+
+let recipeOpener = null; // where keyboard focus returns after closing
 
 function showRecipe(id) {
   const recipe = RECIPES.find(r => r.id === id);
@@ -321,9 +321,10 @@ function showRecipe(id) {
   document.getElementById('mTitle').textContent = currentRecipe.title;
   document.getElementById('mContributor').textContent = '— ' + currentRecipe.contributor;
   document.getElementById('mMeta').innerHTML =
-    `<span>🍽 Serves ${currentRecipe.servings}</span>` +
+    `<span>🍽 Serves ${currentRecipe.servings ?? 'a few'}</span>` +
     (currentRecipe.temps ? `<span>🌡 ${currentRecipe.temps}</span>` : '');
   document.getElementById('servingCount').textContent = currentServings;
+  document.getElementById('servingLabel').textContent = currentRecipe.servings ? 'Adjust servings:' : 'Number of batches:';
 
   renderIngredients();
 
@@ -336,8 +337,12 @@ function showRecipe(id) {
     notesEl.innerHTML = `<div class="recipe-notes"><strong>Notes</strong>${currentRecipe.notes.replace(/\n/g,'<br>')}</div>`;
   } else { notesEl.innerHTML = ''; }
 
-  document.getElementById('modalOverlay').classList.add('open');
+  const overlay = document.getElementById('modalOverlay');
+  recipeOpener = document.activeElement;
+  overlay.classList.add('open');
   document.body.style.overflow = 'hidden';
+  keepFocusIn(overlay);
+  overlay.querySelector('.modal-close').focus({ preventScroll: true });
 }
 
 function closeModal() {
@@ -347,8 +352,11 @@ function closeModal() {
 }
 
 function hideRecipe() {
+  if (!document.getElementById('modalOverlay').classList.contains('open')) return;
   document.getElementById('modalOverlay').classList.remove('open');
   document.body.style.overflow = '';
+  keepFocusIn(null);
+  if (recipeOpener) recipeOpener.focus({ preventScroll: true });
 }
 
 function closeModalOnOverlay(e) {
@@ -363,6 +371,14 @@ function changeServings(delta) {
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
+// Open a recipe card from the keyboard
+document.getElementById('recipeGrid').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.recipe-card')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
 // Back / Forward buttons
 window.addEventListener('popstate', e => {
   if (e.state && e.state.recipe) showRecipe(e.state.recipe);
@@ -371,6 +387,11 @@ window.addEventListener('popstate', e => {
 
 // Init
 renderCards(RECIPES);
+const cover = document.getElementById('coverPage');
+if (cover.style.display !== 'none') {
+  keepFocusIn(cover);
+  cover.focus({ focusVisible: false });
+}
 if (history.state && history.state.recipe) showRecipe(history.state.recipe); // page reloaded with a recipe open
 </script>
 

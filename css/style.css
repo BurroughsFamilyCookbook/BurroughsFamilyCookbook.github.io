@@ -200,8 +200,7 @@
     font-size: 0.7rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--parchment);
-    opacity: 0.8;
+    color: var(--cream);
     margin-bottom: 0.3rem;
   }
   .card-title {
@@ -214,9 +213,8 @@
   .card-contributor {
     font-style: italic;
     font-size: 0.8rem;
-    color: var(--parchment);
+    color: var(--cream);
     margin-top: 0.25rem;
-    opacity: 0.85;
   }
   .card-body {
     padding: 1rem 1.2rem;
@@ -287,7 +285,7 @@
     font-size: 0.7rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--brown-light);
+    color: var(--parchment);
     margin-bottom: 0.4rem;
   }
   .modal-title {
@@ -690,6 +688,14 @@
   .coming-soon { padding: 2rem 1.25rem; }
 }
 
+/* Read by screen readers but not shown */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Less movement for people who turn animations off on their device */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::backdrop { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
 /* ==========================================================================
    MOBILE (phones and small tablets, 768px and below)
    The bar and menu are built by js/nav.js
@@ -790,8 +796,8 @@
   }
   .has-mobile-nav .home-header .header-inner::before,
   .has-mobile-nav .home-header .header-inner::after,
-  .has-mobile-nav .home-header .site-title,
   .has-mobile-nav .home-header .divider { display: none; }
+  .has-mobile-nav .home-header .site-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* still read aloud */
   .has-mobile-nav .home-header .site-subtitle { margin: 0; color: var(--parchment); letter-spacing: 0.02em; }
 
   /* Search and filters: each filter row is one swipeable line */
