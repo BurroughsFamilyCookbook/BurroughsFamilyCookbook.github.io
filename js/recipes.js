@@ -5216,6 +5216,7 @@ const RECIPES = [
     "version": "Volume 2",
     "title": "Clayton's Margarita",
     "contributor": "David",
+    "category": "Miscellaneous",
     "ingredients": [
       {
         "amount": "1 cup",
@@ -5253,13 +5254,14 @@ const RECIPES = [
     ],
     "source": "email",
     "sourceDriveFileId": "1mjlJSvq3RqHWCMzulDubJOWOqEyytC-t",
-    "notes": "Saved from a screenshot of a recipe card on thedefineddish.com (author Alex Snodgrass), not an original handwritten family recipe. Contributor left as 'unknown' — no sender metadata was attached to the Drive file."
+    "notes": "Recipe by Alex Snodgrass, from thedefineddish.com."
   },
   {
     "id": 121,
     "version": "Volume 2",
     "title": "Nana's Corn Dip",
     "contributor": "Derek",
+    "category": "Miscellaneous",
     "ingredients": [
       {
         "amount": "2 cans",
@@ -5274,11 +5276,11 @@ const RECIPES = [
         "item": "Monterey Jack cheese, grated"
       },
       {
-        "amount": "unknown",
+        "amount": "1 cup",
         "item": "grated Parmesan cheese"
       },
       {
-        "amount": "unknown",
+        "amount": "1 cup",
         "item": "Hellmann's mayonnaise"
       }
     ],
@@ -5286,14 +5288,14 @@ const RECIPES = [
       "Bake at 350°, using 2 pie pans, for 50-60 minutes."
     ],
     "source": "email",
-    "sourceDriveFileId": "1Xn9_hxHQ-l5s5ovPXd9_m3fB-n-RhIKf",
-    "notes": "Handwritten recipe card with numbers arranged in a way that OCR read out of order. Ingredient list and bake instructions (350°, 2 pie pans, 50-60 min) are legible with reasonable confidence, but exact quantities for the Parmesan cheese and mayonnaise were not legible and are marked 'unknown' rather than guessed. No mixing/assembly step beyond baking was legible on the card. Contributor left as 'unknown' — no sender metadata was attached to the Drive file."
+    "sourceDriveFileId": "1Xn9_hxHQ-l5s5ovPXd9_m3fB-n-RhIKf"
   },
   {
     "id": 122,
     "version": "Volume 2",
     "title": "Chinese Spaghetti",
-    "contributor": "unknown",
+    "contributor": "Bev",
+    "category": "Main Dish",
     "ingredients": [
       {
         "amount": "1 (8-oz.) pkg",
@@ -5360,6 +5362,6 @@ const RECIPES = [
     ],
     "source": "email",
     "sourceDriveFileId": "1UN4NoEkWUJGObcBJ16k64h9GEacQCaBj",
-    "notes": "Parsed from a scanned community-cookbook page (p. 50) via OCR. Printed attribution under this recipe reads 'Hollie Meiser, Washington', but contributor left as unknown per ingestion rules (no sender metadata on the Drive file). OCR also produced a stray line 'Chopped pepper' that is not referenced in the steps; omitted. The same page also contains two incomplete recipes that were NOT imported: an untitled baked meatball/rigatoni dish (title cut off at top of page; attributed 'Rachel Moore, California') and 'Spaghetti Pie' (continues on the next page)."
+    "notes": "From a community cookbook (p. 50), where it is credited to Hollie Meiser, Washington."
   }
 ];

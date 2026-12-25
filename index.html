@@ -232,55 +232,64 @@ function scaleAmountOriginal(amountStr, base, current) {
   return `${display} ${unit}`.trim();
 }
 
-function scaleAmount(amountStr, base, current) {
-  // 1. Try to scale numeric amounts
-  // Regex: look for a number/fraction at the start
-  const match = amountStr.match(/^([\d.\/½¼¾⅓⅔\-]+)\s*(.*)/);
-  if (!match) return amountStr;
+// ---- Scaling ingredient amounts ----
+// Amounts are shown exactly as written until the servings change.
 
-  let numPart = match[1];
-  const unit = match[2];
+const FRACTIONS = { '⅛': 1/8, '¼': 1/4, '⅓': 1/3, '⅜': 3/8, '½': 1/2, '⅝': 5/8, '⅔': 2/3, '¾': 3/4, '⅞': 7/8 };
+const FRAC_CHARS = Object.keys(FRACTIONS).join('');
+// Matches 1 1/2, 1/2, 1½, ½, 1.5 and 2
+const NUM = `(\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d*\\s*[${FRAC_CHARS}]|\\d*\\.?\\d+)`;
+const SIZE = '(?:oz|lbs?|g|ml)\\b\\.?';
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 
-console.log(numPart); console.log(unit);
+const COUNT_AND_SIZE = new RegExp(`^${NUM}(\\s+[–-]\\s+${NUM}\\s*${SIZE}.*)$`, 'i');         // 3 – 14 oz cans
+const PACKAGE = new RegExp(`^${NUM}\\s*${SIZE}\\s*(?:can|tin|pkg|pkge|jar|bottle|bag)`, 'i');  // 19 oz can
+const RANGE = new RegExp(`^${NUM}(\\s*[–-]\\s*|\\s+or\\s+)${NUM}(.*)$`, 'i');                 // 2–3 tbsp, 1 or 2
+const SINGLE = new RegExp(`^(approx\\.?\\s+)?${NUM}(.*)$`, 'i');                               // 1½ c, approx. 12 c
 
-  // 2. Convert fractions/ranges
-  const fracs = {'½':0.5,'¼':0.25,'¾':0.75,'⅓':0.333,'⅔':0.667};
-  
-  // Handle simple numbers or single fractions
-  let val = parseFloat(numPart) || fracs[numPart] || null;
-
-  // If it's a range (like "5-6"), just take the average or the first number
-  if (!val && numPart.includes('–')) {
-      val = parseFloat(numPart.split('–')[0]);
+function parseNumber(text) {
+  let total = 0;
+  const rest = text.replace(new RegExp(`[${FRAC_CHARS}]`), ch => { total += FRACTIONS[ch]; return ''; });
+  for (const part of rest.trim().split(/\s+/).filter(Boolean)) {
+    const [top, bottom] = part.split('/');
+    total += bottom ? top / bottom : Number(top);
   }
+  return total;
+}
 
-console.log("val:", val, "| unit:", unit);
+// Use a kitchen fraction when one is within 5%, otherwise a decimal
+function formatNumber(value) {
+  const whole = Math.floor(value);
+  let best = { text: String(whole), value: whole };
+  const options = [{ text: String(whole + 1), value: whole + 1 }];
+  for (const [ch, f] of Object.entries(FRACTIONS)) options.push({ text: (whole || '') + ch, value: whole + f });
+  for (const o of options) if (Math.abs(o.value - value) < Math.abs(best.value - value)) best = o;
+  return Math.abs(best.value - value) <= value * 0.05 ? best.text : String(Number(value.toPrecision(2)));
+}
 
-  // 3. IF NO VALID NUMBER IS FOUND, RETURN ORIGINAL STRING IMMEDIATELY
-  if (val === null || isNaN(val)) return amountStr;
+function scaleAmount(amountStr, base, current) {
+  if (current === base) return amountStr;
+  const times = text => formatNumber(parseNumber(text) * current / base);
 
-  // 4. Perform math
-  let scaled = (val / base) * current;
-
-console.log("scaled:", scaled, "| unit:", unit);
-
-  // 5. Format nicely
-  let display = Number.isInteger(scaled) ? scaled.toString() : scaled.toFixed(1).replace(/\.0$/, '');
-  
-console.log(display); console.log(unit);  
-  
-  return `${display} ${unit}`.trim();
+  return amountStr.split(' + ').map(part => {
+    let m;
+    if (/^\S+ per /i.test(part)) return part;                               // "1 per cup" is a rate
+    if ((m = part.match(/^(one|two|three|four|five|six)\s+(.*)$/i))) {      // "two 10 oz pkgs"
+      return times(String(NUMBER_WORDS[m[1].toLowerCase()])) + (/^\d/.test(m[2]) ? ' × ' : ' ') + m[2];
+    }
+    if ((m = part.match(COUNT_AND_SIZE))) return times(m[1]) + m[2];        // change the count, not the size
+    if (PACKAGE.test(part)) return `${times('1')} × ${part}`;
+    if ((m = part.match(RANGE))) return times(m[1]) + m[2] + times(m[3]) + m[4];
+    if ((m = part.match(SINGLE))) return (m[1] || '') + times(m[2]) + m[3];
+    return part;                                                            // "to taste", "pinch", ...
+  }).join(' + ');
 }
 
 function renderIngredients() {
   const ul = document.getElementById('mIngredients');
-  ul.innerHTML = currentRecipe.ingredients.map(ing => {
-    const scaledAmt = ing.amount.match(/^(to taste|as needed|pinch)$/i)
-      ? ing.amount
-      : scaleAmount(ing.amount, baseServings, currentServings);
-	  
-    return `<li><span class="ing-amount">${scaledAmt}</span> ${ing.item}</li>`;
-  }).join('');
+  ul.innerHTML = currentRecipe.ingredients.map(ing =>
+    `<li><span class="ing-amount">${scaleAmount(ing.amount, baseServings, currentServings)}</span> ${ing.item}</li>`
+  ).join('');
 }
 
 function getServings(currentRecipe) {
