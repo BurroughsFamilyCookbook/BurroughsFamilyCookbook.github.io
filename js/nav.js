@@ -1,6 +1,13 @@
 // Mobile top bar and slide-in menu, shared by every page.
 // Load this right after <body> so the bar is there before the page is drawn.
 // To change the menu, edit NAV_LINKS. Styles are under "MOBILE" in style.css.
+
+// While a popup or the cover is open, keep keyboard and screen readers inside it.
+// Pass the open element, or null to make the whole page usable again.
+function keepFocusIn(element) {
+  for (const child of document.body.children) child.inert = element !== null && child !== element;
+}
+
 (function () {
   const NAV_LINKS = [
     { label: 'Recipes', href: 'index.html' },
