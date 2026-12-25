@@ -1,3 +1,16 @@
+// Add the image popup to the page (shared by every page that loads this file)
+document.body.insertAdjacentHTML('beforeend', `
+  <div id="globalImageModal" class="image-modal-overlay" onclick="closeImageModalOnOverlay(event)">
+    <div class="image-modal-wrapper">
+      <button type="button" class="image-modal-close" aria-label="Close image" onclick="closeImageModal()">&times;</button>
+      <img class="image-modal-content" id="imageModalTarget" alt="Enlarged cookbook page">
+    </div>
+  </div>`);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('globalImageModal').classList.contains('show')) closeImageModal();
+});
+
 function openImageModal(event, imageSrc) {
   // Prevent browser from switching tabs or downloading
   event.preventDefault(); 

@@ -523,6 +523,8 @@
     position: absolute;
     top: -2.5rem;
     right: 0;
+    background: none;
+    border: none;
     color: var(--cream);
     font-size: 2.5rem;
     font-weight: 300;
@@ -688,4 +690,154 @@
   .coming-soon { padding: 2rem 1.25rem; }
 }
 
-	
+/* ==========================================================================
+   MOBILE (phones and small tablets, 768px and below)
+   The bar and menu are built by js/nav.js
+   ========================================================================== */
+
+.mobile-bar, .mobile-menu:not([open]) { display: none; }
+.menu-open { overflow: hidden; }
+
+.mobile-menu {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(300px, 84vw);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: none;
+  border-left: 3px solid var(--brown-mid);
+  background: var(--cream);
+  color: var(--ink);
+  overflow-y: auto;
+  animation: menuIn 0.22s ease;
+}
+.mobile-menu::backdrop { background: rgba(20,14,8,0.7); }
+@keyframes menuIn { from { transform: translateX(100%); } to { transform: none; } }
+
+.mobile-menu-panel { min-height: 100%; padding: 0.5rem 0 2rem; }
+.mobile-menu-close {
+  display: block;
+  width: 48px; height: 48px;
+  margin: 0 0.4rem 0.25rem auto;
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  color: var(--brown-mid);
+  cursor: pointer;
+}
+.mobile-menu nav a {
+  display: block;
+  padding: 0.95rem 1.5rem;
+  border-top: 1px solid var(--parchment);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--brown-dark);
+  text-decoration: none;
+}
+.mobile-menu nav a:last-child { border-bottom: 1px solid var(--parchment); }
+.mobile-menu nav a:active { background: var(--parchment); }
+.mobile-menu nav a[aria-current] { color: var(--rust); font-weight: 700; }
+
+@media (max-width: 768px) {
+  /* Top bar */
+  .mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 56px;
+    padding: 0 0.4rem 0 1rem;
+    background: var(--brown-dark);
+    border-bottom: 2px solid var(--brown-mid);
+  }
+  .mobile-bar-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .menu-btn {
+    flex-shrink: 0;
+    width: 48px; height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .menu-btn span { width: 24px; height: 2px; background: var(--cream); }
+
+  /* These links live in the menu on phones */
+  .has-mobile-nav .header-dedication,
+  .has-mobile-nav .flipbook-link { display: none; }
+
+  /* Compact header. On the home page the bar already shows the title. */
+  .site-header { padding: 1.25rem 1rem 0.5rem; }
+  .header-inner { padding: 1.25rem 1.75rem; }
+  .has-mobile-nav .home-header { padding-bottom: 0; }
+  .has-mobile-nav .home-header .header-inner {
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+  .has-mobile-nav .home-header .header-inner::before,
+  .has-mobile-nav .home-header .header-inner::after,
+  .has-mobile-nav .home-header .site-title,
+  .has-mobile-nav .home-header .divider { display: none; }
+  .has-mobile-nav .home-header .site-subtitle { margin: 0; color: var(--parchment); letter-spacing: 0.02em; }
+
+  /* Search and filters: each filter row is one swipeable line */
+  .toolbar { display: block; margin: 1rem auto; padding: 0 1rem; }
+  .search-wrap input { font-size: 16px; min-height: 48px; } /* under 16px, iPhones zoom in */
+  .filter-btns { margin-top: 0.75rem; flex-wrap: nowrap; }
+  .btn-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+    scrollbar-width: none;
+  }
+  .btn-row::-webkit-scrollbar { display: none; }
+  .filter-btn { flex-shrink: 0; min-height: 44px; white-space: nowrap; }
+
+  .recipe-count { padding: 0 1rem; margin-bottom: 0.75rem; }
+  .recipe-grid { padding: 0 1rem; gap: 1rem; margin-bottom: 2rem; }
+
+  /* Recipe view fills the screen */
+  .modal-overlay { padding: 0; }
+  .modal {
+    max-width: none;
+    min-height: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .modal-close {
+    position: sticky;
+    top: 0.5rem;
+    display: block;
+    width: 44px; height: 44px;
+    margin: 0 0.5rem -44px auto;
+    background: var(--brown-dark);
+    border: 1px solid var(--brown-light);
+    border-radius: 2px;
+    font-size: 1.2rem;
+  }
+  .modal-head { padding: 1.25rem 4rem 1.25rem 1.25rem; }
+  .modal-body { padding: 1.25rem; }
+  .serving-btn { width: 44px; height: 44px; font-size: 1.3rem; }
+  .ingredients-list li { font-size: 1rem; padding: 0.6rem 0; overflow-wrap: anywhere; }
+  .ing-amount { flex: 0 0 auto; max-width: 45%; white-space: normal; }
+  .step-text { font-size: 1.05rem; }
+  .recipe-notes { font-size: 1rem; overflow-wrap: anywhere; }
+
+  .image-modal-close { width: 44px; height: 44px; top: -3rem; right: 0; }
+}

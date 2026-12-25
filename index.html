@@ -9,6 +9,7 @@
 
 </head>
 <body>
+<script src="js/nav.js"></script>
 
   <!-- COVER PAGE -->
   <div id="coverPage" onclick="openCookbook()" style="position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1a1208;cursor:pointer;">
@@ -18,7 +19,7 @@
       #coverPage.closing{opacity:0!important;transform:scale(1.04)!important;pointer-events:none;transition:opacity 0.85s ease,transform 0.85s ease;}
       #coverPage{transition:opacity 0.85s ease,transform 0.85s ease;}
     </style>
-    <div style="position:relative;width:min(400px,88vw);box-shadow:0 20px 80px rgba(0,0,0,0.85),0 0 0 3px #6b4c2a,0 0 0 7px #3b2a1a;border-radius:2px;overflow:hidden;animation:coverReveal 1.2s ease both;">
+    <div style="position:relative;width:min(400px,88vw,56vh);box-shadow:0 20px 80px rgba(0,0,0,0.85),0 0 0 3px #6b4c2a,0 0 0 7px #3b2a1a;border-radius:2px;overflow:hidden;animation:coverReveal 1.2s ease both;">
       <img src="web-images/CoverPage.png" alt="Burroughs Family Cookbook" style="width:100%;display:block;filter:sepia(10%) contrast(1.04);" />
       <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,0.4) 100%);pointer-events:none;"></div>
     </div>
@@ -27,15 +28,21 @@
     </div>
   </div>
   <script>
+    // Show the cover once per visit, not every time someone returns to this page
+    try {
+      if (sessionStorage.getItem('coverSeen')) document.getElementById('coverPage').style.display = 'none';
+    } catch (e) { /* storage blocked: just show the cover */ }
+
     function openCookbook() {
       const c = document.getElementById('coverPage');
+      try { sessionStorage.setItem('coverSeen', '1'); } catch (e) {}
       c.classList.add('closing');
       setTimeout(() => c.style.display = 'none', 880);
     }
   </script>
 
 
-<header class="site-header">
+<header class="site-header home-header">
   <div class="header-inner">
     <div class="site-title">Burroughs<br>Family Cookbook</div>
     <div class="divider">✦ &nbsp; ✦ &nbsp; ✦</div>
@@ -59,12 +66,6 @@
 		Spiritual Quotes
 	  </a>	
 
-	  <div id="globalImageModal" class="image-modal-overlay" onclick="closeImageModalOnOverlay(event)">
-		<div class="image-modal-wrapper">
-		  <span class="image-modal-close" onclick="closeImageModal()">&times;</span>
-		  <img class="image-modal-content" id="imageModalTarget" alt="Enlarged visual layout">
-		</div>
-	  </div>  
 	</div>
 
   <!-- end dedication Recognitions and spiritual quotes -->  
@@ -107,7 +108,7 @@
 <!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
   <div class="modal" id="modal">
-    <button class="modal-close" onclick="closeModal()">✕</button>
+    <button class="modal-close" aria-label="Close recipe" onclick="closeModal()">✕</button>
     <div class="modal-head">
       <div class="modal-category" id="mCategory"></div>
       <div class="modal-title" id="mTitle"></div>
@@ -118,9 +119,9 @@
       <div class="serving-row">
         <div class="serving-label">Adjust servings:</div>
         <div class="serving-controls">
-          <button class="serving-btn" onclick="changeServings(-1)">−</button>
+          <button class="serving-btn" aria-label="Fewer servings" onclick="changeServings(-1)">−</button>
           <div class="serving-count" id="servingCount">4</div>
-          <button class="serving-btn" onclick="changeServings(1)">+</button>
+          <button class="serving-btn" aria-label="More servings" onclick="changeServings(1)">+</button>
         </div>
       </div>
       <div class="section-title">Ingredients</div>
@@ -163,7 +164,7 @@ function renderCards(list) {
     return;
   }
   grid.innerHTML = list.map((r, i) => `
-    <div class="recipe-card" style="animation-delay:${i * 0.06}s" onclick="openModal(${r.id})">
+    <div class="recipe-card" style="animation-delay:${Math.min(i, 8) * 0.06}s" onclick="openModal(${r.id})">
       <div class="card-header">
         <div class="card-category">${r.category}</div>
         <div class="card-title">${r.title}</div>
@@ -197,6 +198,7 @@ function setCategoryFilter(cat, btn) {
   currentCategory = cat;
   btn.closest('.btn-row').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  btn.scrollIntoView({ block: 'nearest', inline: 'center' }); // the row swipes sideways on phones
   filterRecipes();
 }
 
@@ -289,8 +291,17 @@ function getServings(currentRecipe) {
   return currentRecipe.servings;
 }
 
+// Opening a recipe adds a history entry, so the phone's Back button
+// closes the recipe instead of leaving the site.
 function openModal(id) {
-  currentRecipe = RECIPES.find(r => r.id === id);
+  history.pushState({ recipe: id }, '');
+  showRecipe(id);
+}
+
+function showRecipe(id) {
+  const recipe = RECIPES.find(r => r.id === id);
+  if (!recipe) return;
+  currentRecipe = recipe;
   
   // handle when servings value is not provided in the recipe
   
@@ -321,6 +332,12 @@ function openModal(id) {
 }
 
 function closeModal() {
+  if (!document.getElementById('modalOverlay').classList.contains('open')) return;
+  hideRecipe();
+  if (history.state && history.state.recipe) history.back();
+}
+
+function hideRecipe() {
   document.getElementById('modalOverlay').classList.remove('open');
   document.body.style.overflow = '';
 }
@@ -337,8 +354,15 @@ function changeServings(delta) {
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
+// Back / Forward buttons
+window.addEventListener('popstate', e => {
+  if (e.state && e.state.recipe) showRecipe(e.state.recipe);
+  else hideRecipe();
+});
+
 // Init
 renderCards(RECIPES);
+if (history.state && history.state.recipe) showRecipe(history.state.recipe); // page reloaded with a recipe open
 </script>
 
 </body>
