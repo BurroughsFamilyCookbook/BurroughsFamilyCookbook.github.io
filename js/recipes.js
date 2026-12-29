@@ -5363,5 +5363,87 @@ const RECIPES = [
     "source": "email",
     "sourceDriveFileId": "1UN4NoEkWUJGObcBJ16k64h9GEacQCaBj",
     "notes": "From a community cookbook (p. 50), where it is credited to Hollie Meiser, Washington."
+  },
+  {
+    "id": 123,
+    "version": "Volume 2",
+    "title": "CrockPot White Chicken Chili",
+    "contributor": "unknown",
+    "category": "Main Dish",
+    "servings": null,
+    "temps": "Low 4 hours, then high 30 minutes",
+    "ingredients": [
+      {
+        "amount": "1/2 lb",
+        "item": "chicken breasts"
+      },
+      {
+        "amount": "1 (15-oz.) can",
+        "item": "great northern beans, drained and rinsed"
+      },
+      {
+        "amount": "1 (4-oz.) can",
+        "item": "chopped green chiles"
+      },
+      {
+        "amount": "1-2",
+        "item": "fresh jalapenos, seeded then minced (use 1 for a mild chili)"
+      },
+      {
+        "amount": "1",
+        "item": "shallot, chopped (or 1/2 onion)"
+      },
+      {
+        "amount": "2 cloves",
+        "item": "garlic, minced"
+      },
+      {
+        "amount": "1 1/2 tsp",
+        "item": "cumin"
+      },
+      {
+        "amount": "1 tsp",
+        "item": "salt"
+      },
+      {
+        "amount": "1/4 tsp",
+        "item": "pepper"
+      },
+      {
+        "amount": "big pinch",
+        "item": "dried oregano"
+      },
+      {
+        "amount": "2 c",
+        "item": "chicken broth"
+      },
+      {
+        "amount": "1/2",
+        "item": "small lime, juiced"
+      },
+      {
+        "amount": "1/4 c",
+        "item": "milk, any kind"
+      },
+      {
+        "amount": "1 tbsp",
+        "item": "gluten free flour (or AP flour if you don't need to eat GF)"
+      },
+      {
+        "amount": "as desired",
+        "item": "toppings: green Tabasco sauce, verde sauce, lime wedges, tortilla chips, shredded cheese, chopped cilantro, sour cream"
+      }
+    ],
+    "steps": [
+      "Add first 12 ingredients (chicken breasts through lime juice) into a 6-quart crock pot, then stir to combine.",
+      "Cover and cook on low for 4 hours or until chicken shreds easily.",
+      "Remove chicken, then shred and place in the refrigerator.",
+      "Whisk flour and milk together in a small dish, then drizzle into chili and stir to combine.",
+      "Cover, then cook on high for 30 minutes.",
+      "Stir shredded chicken back into chili, then scoop into bowls and serve with toppings."
+    ],
+    "source": "email",
+    "sourceDriveFileId": "13kwbYBgxun3pGPeAMHvXTlNx5WYbxYh_",
+    "notes": "Serves 3-4. From the Iowa Girl Cooks website. Handwritten on the recipe: \"Bev says yes.\" Sauté the onions and garlic, then use the crock pot. The printed recipe calls for 1 lb chicken (about 2 large breasts), changed by hand to 1/2 lb. To double: use 1 lb chicken, 4 cloves garlic and just one 4-oz. can of green chiles, and make one can of chick peas part of the doubled beans. To prep ahead: freeze the ingredients flat in a gallon freezer bag and thaw in the fridge 24-48 hours before cooking, or fill the crock the night before, refrigerate, and let it sit at room temperature 20-30 minutes before cooking."
   }
 ];
